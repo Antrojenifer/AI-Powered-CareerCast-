@@ -3,222 +3,289 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Results — AI Powered CareerCast</title>
+    <title>Results — AI-Powered Career Intelligence Platform</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+    <style>
+        .metric-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.5rem; }
+        @media(max-width:768px){ .metric-row{ grid-template-columns:1fr 1fr; } }
+        .metric-box { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:1rem 1.15rem; }
+        .metric-box .lbl { font-size:0.75rem; color:#64748b; text-transform:uppercase; letter-spacing:.04em; }
+        .metric-box .val { font-size:1.35rem; font-weight:700; color:#0f172a; margin-top:.25rem; }
+        .career-selectable { cursor:pointer; border:1px solid #e2e8f0; border-radius:10px; padding:.85rem 1rem; margin-bottom:.65rem; background:#fff; transition:.15s; }
+        .career-selectable:hover, .career-selectable.active { border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.15); }
+        .have-chip { display:inline-block; background:#dcfce7; color:#166534; border-radius:999px; padding:.25rem .65rem; margin:.15rem; font-size:.82rem; font-weight:600; }
+        .learn-chip { display:inline-block; background:#fee2e2; color:#991b1b; border-radius:999px; padding:.25rem .65rem; margin:.15rem; font-size:.82rem; font-weight:600; }
+        .phase-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:.9rem 1rem; margin-bottom:.6rem; }
+        .phase-card h6 { font-size:.9rem; font-weight:700; margin-bottom:.2rem; }
+        .phase-card .focus { font-size:.78rem; color:#64748b; margin-bottom:.45rem; }
+        .domain-panel { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:1.25rem; }
+        .viewing-badge { display:inline-block; background:#dbeafe; color:#1d4ed8; border-radius:6px; padding:.2rem .55rem; font-weight:600; font-size:.85rem; }
+        .export-btns .btn { margin-right:.5rem; margin-bottom:.4rem; }
+    </style>
 </head>
 <body>
+<nav class="navbar dash-nav sticky-top">
+    <div class="container d-flex align-items-center justify-content-between">
+        <a class="navbar-brand" href="/"><i class="bi bi-briefcase-fill brand-icon"></i> AI-Powered Career<span>Cast</span></a>
+        <a href="/" class="btn-back"><i class="bi bi-arrow-left"></i> New analysis</a>
+    </div>
+</nav>
 
-    <!-- Navbar -->
-    <nav class="navbar dash-nav sticky-top">
-        <div class="container d-flex align-items-center justify-content-between">
-            <a class="navbar-brand" href="/">
-                <i class="bi bi-briefcase-fill brand-icon"></i>
-                AI Powered Career<span>Cast</span>
-            </a>
-            <a href="/" class="btn-back">
-                <i class="bi bi-arrow-left"></i> New analysis
-            </a>
+<div class="container py-4">
+    <p class="text-muted mb-2" style="font-size:.9rem;">Milestone 1 · 2 · 3 · 4 — prediction, ranking, skill gap, learning plan</p>
+    <h1 class="h3 mb-3">Your Career Analysis</h1>
+
+    <!-- Top metrics (like Streamlit) -->
+    <div class="metric-row">
+        <div class="metric-box">
+            <div class="lbl">Top Career</div>
+            <div class="val" id="metric-career">{{ predicted_career }}</div>
         </div>
-    </nav>
-
-    <div class="container">
-
-        <!-- Page header -->
-        <div class="dash-header">
-            <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
-                <div>
-                    <h1>Your Career Report</h1>
-                    <p class="sub">Personalized analysis for <strong>{{ name }}</strong></p>
-                </div>
-                <div class="score-chip">
-                    {% set top = top_careers[0] %}
-                    <div class="score-number">{{ top.skill_match }}%</div>
-                    <div class="score-label">Skill Match</div>
-                </div>
-            </div>
+        <div class="metric-box">
+            <div class="lbl">Confidence</div>
+            <div class="val">{{ confidence }}%</div>
         </div>
-
-        <!-- Profile card -->
-        <div class="profile-card">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="profile-avatar"><i class="bi bi-person"></i></div>
-                    <div>
-                        <p class="profile-name">{{ name }}</p>
-                        <p class="profile-meta">
-                            {% if email %}{{ email }} &middot; {% endif %}
-                            {% if degree %}{{ degree }} &middot; {% endif %}
-                            {{ experience }} yr{{ 's' if experience|int != 1 else '' }} experience
-                        </p>
-                    </div>
-                </div>
-                <div>
-                    <span class="best-fit-badge">
-                        <i class="bi bi-trophy-fill"></i>
-                        {{ predicted_career }}
-                    </span>
-                </div>
-            </div>
-            {% if skills %}
-            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
-                {% for skill in skills %}
-                <span class="skill-tag">{{ skill }}</span>
-                {% endfor %}
-            </div>
-            {% endif %}
+        <div class="metric-box">
+            <div class="lbl">Skill Match</div>
+            <div class="val">{{ top_careers[0].skill_match if top_careers else 0 }}%</div>
         </div>
-
-        <!-- Main grid -->
-        <div class="row g-4 mb-4">
-
-            <!-- Career Rankings -->
-            <div class="col-lg-7">
-                <div class="section-card">
-                    <div class="section-card-header">
-                        <h5>
-                            <span class="header-icon" style="background:#FEF9C3; color:#A16207;">
-                                <i class="bi bi-trophy"></i>
-                            </span>
-                            Recommended Career Domains
-                        </h5>
-                        <p>Ranked by how well your skills match each path</p>
-                    </div>
-                    <div class="section-card-body">
-                        {% set bar_classes = ['bar-1','bar-2','bar-3','bar-4','bar-5'] %}
-                        {% set rank_classes = ['rank-1','rank-2','rank-3','rank-other','rank-other'] %}
-                        {% for item in top_careers %}
-                        <div class="career-item">
-                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="career-rank {{ rank_classes[loop.index0] }}">{{ loop.index }}</span>
-                                    <span class="career-name">{{ item.career }}</span>
-                                </div>
-                                <div class="text-end" style="flex-shrink:0;">
-                                    <div class="career-prob">#{{ loop.index }} match</div>
-                                    <div class="career-match-pct">{{ item.skill_match }}% skill match · {{ item.confidence }}% model confidence</div>
-                                </div>
-                            </div>
-                            <div class="career-bar">
-                                <div class="career-bar-fill {{ bar_classes[loop.index0] }}"
-                                     style="width: {{ item.skill_match if item.skill_match > 0 else 5 }}%;"></div>
-                            </div>
-                            {% if item.missing_skills %}
-                            <div class="gap-chips">
-                                <span style="font-size:0.7rem; color:var(--text-muted); margin-right:4px;">Learn next:</span>
-                                {% for s in item.missing_skills %}
-                                <span class="gap-chip">{{ s }}</span>
-                                {% endfor %}
-                            </div>
-                            {% else %}
-                            <div class="strong-match">
-                                <i class="bi bi-check-circle-fill"></i> Strong skill alignment
-                            </div>
-                            {% endif %}
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right column -->
-            <div class="col-lg-5 d-flex flex-column gap-4">
-
-                <!-- Top Recommendation -->
-                <div class="rec-card">
-                    <div class="rec-label"><i class="bi bi-stars me-1"></i>Top recommendation</div>
-                    <div class="rec-career">{{ predicted_career }}</div>
-                    <div class="rec-sub">Based on your skills and profile, this is your strongest career match.</div>
-
-                    {% set top = top_careers[0] %}
-                    {% if top.missing_skills %}
-                    <div class="skill-pills-section">
-                        <h6>Skills to add next</h6>
-                        {% for s in top.missing_skills %}
-                        <span class="learn-chip"><i class="bi bi-plus"></i>{{ s }}</span>
-                        {% endfor %}
-                    </div>
-                    {% else %}
-                    <span class="strong-match-rec">
-                        <i class="bi bi-emoji-smile-fill"></i>
-                        You already have most required skills!
-                    </span>
-                    {% endif %}
-                </div>
-
-                <!-- Model Performance -->
-                <div class="metrics-card">
-                    <div class="section-card-header" style="padding: 1.25rem 1.5rem 0.75rem;">
-                        <h5>
-                            <span class="header-icon" style="background:var(--blue-light); color:var(--blue);">
-                                <i class="bi bi-speedometer2"></i>
-                            </span>
-                            Model Performance
-                        </h5>
-                    </div>
-                    <div class="metrics-grid">
-                        <div class="metric-cell">
-                            <div class="metric-value" style="color:var(--blue);">{{ metrics.accuracy }}%</div>
-                            <div class="metric-name">Accuracy</div>
-                        </div>
-                        <div class="metric-cell">
-                            <div class="metric-value" style="color:var(--green);">{{ metrics.precision }}%</div>
-                            <div class="metric-name">Precision</div>
-                        </div>
-                        <div class="metric-cell">
-                            <div class="metric-value" style="color:#0891B2;">{{ metrics.recall }}%</div>
-                            <div class="metric-name">Recall</div>
-                        </div>
-                        <div class="metric-cell">
-                            <div class="metric-value" style="color:var(--amber);">{{ metrics.f1_score }}%</div>
-                            <div class="metric-name">F1 Score</div>
-                        </div>
-                    </div>
-                    <div style="padding:0.75rem 1.5rem 1.25rem; font-size:0.85rem; color:#64748b;">
-                        <strong>Active model:</strong> {{ model_used | default('logistic_regression') | replace('_',' ') | title }}
-                        &nbsp;·&nbsp; <strong>Features:</strong> {{ feature_type | default('tfidf') | upper }}
-                        {% if skill_alignment is defined %}
-                        &nbsp;·&nbsp; <strong>Skill alignment:</strong> {{ (skill_alignment * 100) | round(0) }}%
-                        {% endif %}
-                        {% if model_comparison %}
-                        <div style="margin-top:0.5rem;">
-                            <strong>Model comparison (F1):</strong>
-                            {% for name, m in model_comparison.items() %}
-                            <span style="margin-right:0.75rem;">{{ name | replace('_',' ') | title }}: {{ m.f1_score }}%</span>
-                            {% endfor %}
-                        </div>
-                        {% endif %}
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- CTA -->
-        <div class="cta-row">
-            <a href="/" class="btn-new-analysis">
-                <i class="bi bi-arrow-repeat"></i> Analyze another profile
-            </a>
+        <div class="metric-box">
+            <div class="lbl">Model</div>
+            <div class="val" style="font-size:1.05rem;">{{ model_used | default('logistic_regression') | replace('_',' ') | title }}</div>
         </div>
     </div>
 
-    <footer class="text-center py-4 border-top" style="background:var(--white); margin-top: 1rem;">
-        <small>AI Powered CareerCast &middot; Professional AI Career Recommendation System</small>
-    </footer>
+    <!-- Profile skills -->
+    <div class="profile-card mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                <strong>{{ name }}</strong>
+                <span class="text-muted ms-2" style="font-size:.9rem;">
+                    {% if degree %}{{ degree }} · {% endif %}{{ experience }} yr experience
+                </span>
+            </div>
+            <span class="best-fit-badge"><i class="bi bi-trophy-fill"></i> {{ predicted_career }}</span>
+        </div>
+        {% if skills %}
+        <div class="mt-2 pt-2" style="border-top:1px solid #e2e8f0;">
+            {% for skill in skills %}<span class="skill-tag">{{ skill }}</span>{% endfor %}
+        </div>
+        {% endif %}
+    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // Animate progress bars on load
-        document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('.career-bar-fill').forEach(bar => {
-                const target = bar.style.width;
-                bar.style.width = '0%';
-                requestAnimationFrame(() => {
-                    setTimeout(() => { bar.style.width = target; }, 80);
-                });
-            });
-        });
-    </script>
+    <div class="row g-4">
+        <!-- Left: ranking — click domain -->
+        <div class="col-lg-6">
+            <div class="section-card">
+                <div class="section-card-header">
+                    <h5><i class="bi bi-bar-chart-steps me-2"></i>Career ranking</h5>
+                    <p class="mb-0">Click a domain to see skills you have, skills to learn, and study plan</p>
+                </div>
+                <div class="section-card-body">
+                    {% set bar_classes = ['bar-1','bar-2','bar-3','bar-4','bar-5','bar-5','bar-5'] %}
+                    {% for item in top_careers %}
+                    <div class="career-selectable{% if loop.first %} active{% endif %}"
+                         role="button" tabindex="0"
+                         data-career="{{ item.career }}"
+                         data-rank="{{ loop.index }}"
+                         data-match="{{ item.skill_match }}"
+                         data-confidence="{{ item.confidence }}"
+                         data-missing='{{ item.missing_skills | default([]) | tojson }}'
+                         data-matched='{{ item.matched_skills | default([]) | tojson }}'>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-primary me-1">#{{ loop.index }}</span>
+                                <strong>{{ item.career }}</strong>
+                            </div>
+                            <div class="text-end" style="font-size:.85rem;">
+                                <div>{{ item.skill_match }}% skill match</div>
+                                <div class="text-muted">{{ item.confidence }}% confidence</div>
+                            </div>
+                        </div>
+                        <div class="career-bar mt-2">
+                            <div class="career-bar-fill {{ bar_classes[loop.index0] }}"
+                                 style="width:{{ item.skill_match if item.skill_match > 0 else 5 }}%;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: domain detail panel -->
+        <div class="col-lg-6">
+            <div class="domain-panel" id="domain-panel">
+                <div class="mb-2 text-muted" style="font-size:.85rem;">Currently viewing</div>
+                <h4 class="mb-3"><span class="viewing-badge" id="view-career">{{ predicted_career }}</span></h4>
+                <div class="mb-2">
+                    <span class="badge text-bg-light border" id="view-match">{{ top_careers[0].skill_match if top_careers else 0 }}% skill match</span>
+                    <span class="badge text-bg-light border" id="view-conf">{{ top_careers[0].confidence if top_careers else confidence }}% confidence</span>
+                </div>
+
+                <h6 class="mt-3"><i class="bi bi-check-circle text-success me-1"></i>Skills you already have for this domain</h6>
+                <p class="text-muted" style="font-size:.8rem;">From your resume / entered skills</p>
+                <div id="matched-chips" class="mb-3">
+                    {% set top = top_careers[0] if top_careers else none %}
+                    {% if top and top.matched_skills %}
+                        {% for s in top.matched_skills %}<span class="have-chip">{{ s }}</span>{% endfor %}
+                    {% else %}
+                        <span class="text-muted">No overlapping skills listed.</span>
+                    {% endif %}
+                </div>
+
+                <h6><i class="bi bi-plus-circle text-danger me-1"></i>Skills you need to learn for this domain</h6>
+                <p class="text-muted" style="font-size:.8rem;">Required to improve fit</p>
+                <div id="missing-chips" class="mb-3">
+                    {% if top and top.missing_skills %}
+                        {% for s in top.missing_skills %}<span class="learn-chip">{{ s }}</span>{% endfor %}
+                    {% else %}
+                        <span class="text-success">Strong match — no major gaps</span>
+                    {% endif %}
+                </div>
+
+                <h6 class="mt-3"><i class="bi bi-map me-1"></i>Actionable study / improvement plan</h6>
+                <p class="text-muted" id="plan-summary" style="font-size:.85rem;">Personalized plan for the selected domain.</p>
+                <div id="plan-phases"></div>
+
+                <div class="export-btns mt-3 pt-3 border-top">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="btn-json"><i class="bi bi-download"></i> Download JSON</button>
+                    <a href="/" class="btn btn-outline-secondary btn-sm">New analysis</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model metrics -->
+    {% if metrics %}
+    <div class="section-card mt-4">
+        <div class="section-card-header"><h5>Model performance</h5></div>
+        <div class="section-card-body d-flex flex-wrap gap-4">
+            <div><div class="text-muted small">Accuracy</div><strong>{{ metrics.accuracy }}%</strong></div>
+            <div><div class="text-muted small">Precision</div><strong>{{ metrics.precision }}%</strong></div>
+            <div><div class="text-muted small">Recall</div><strong>{{ metrics.recall }}%</strong></div>
+            <div><div class="text-muted small">F1</div><strong>{{ metrics.f1_score }}%</strong></div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<footer class="text-center py-3 border-top bg-white">
+    <small class="text-muted">AI-Powered Career Intelligence Platform · Milestone 1–4</small>
+</footer>
+
+<script>
+const SKILL_ACTIONS = {
+  "html": "Build static pages with semantic HTML.",
+  "css": "Practice responsive layouts with Flexbox and Grid.",
+  "javascript": "Learn DOM basics and build small interactive pages.",
+  "react": "Build a multi-component React app with hooks.",
+  "node.js": "Create a simple REST API with Node.js and Express.",
+  "python": "Complete small scripts and one data or web project.",
+  "sql": "Practice joins, aggregations, and simple query optimization.",
+  "docker": "Containerize a sample app and run it locally.",
+  "kubernetes": "Deploy a sample workload and learn pods/services.",
+  "aws": "Complete a beginner cloud lab (compute + storage).",
+  "linux": "Practice common shell commands and process management.",
+  "terraform": "Write a small IaC config for one cloud resource.",
+  "data structures": "Learn fundamentals of Data Structures and complete a small project.",
+  "machine learning": "Train a simple sklearn model end-to-end.",
+  "pandas": "Clean and analyze a CSV dataset with Pandas.",
+  "numpy": "Practice arrays, broadcasting, and numerical ops.",
+  "statistics": "Revise probability, distributions, and hypothesis testing.",
+  "deep learning": "Follow a short neural-network tutorial (TF or PyTorch).",
+};
+
+function actionFor(skill) {
+  const k = (skill || "").toLowerCase();
+  return SKILL_ACTIONS[k] || ("Learn the fundamentals of " + skill + " and complete a small project.");
+}
+
+function buildPlan(career, missing, matchPct) {
+  const m = missing || [];
+  const p1 = m.slice(0, 2).map(s => ({ skill: s, action: actionFor(s) }));
+  const p2 = m.slice(2, 5).map(s => ({ skill: s, action: actionFor(s) }));
+  if (!p1.length) p1.push({ skill: "Strengthen foundations", action: "Revise core skills you already have for " + career + "." });
+  if (!p2.length) p2.push({ skill: "Hands-on practice", action: "Build 1–2 mini projects related to " + career + "." });
+  const p3 = [{ skill: "Portfolio & applications", action: "Publish projects on GitHub and align your resume toward " + career + " roles." }];
+  return {
+    summary: "Personalized roadmap for " + career + " (" + matchPct + "% skill match, " + m.length + " skills to improve).",
+    phases: [
+      { phase: 1, title: "Foundation", duration: "2–4 weeks", focus: "Close critical skill gaps", items: p1 },
+      { phase: 2, title: "Intermediate", duration: "4–6 weeks", focus: "Build applied competence", items: p2 },
+      { phase: 3, title: "Advanced / Portfolio", duration: "4–8 weeks", focus: "Prove readiness for roles", items: p3 },
+    ]
+  };
+}
+
+function renderChips(el, items, cls) {
+  if (!items || !items.length) {
+    el.innerHTML = cls === "have-chip"
+      ? '<span class="text-muted">No overlapping skills listed.</span>'
+      : '<span class="text-success">Strong match — no major gaps</span>';
+    return;
+  }
+  el.innerHTML = items.map(s => '<span class="' + cls + '">' + s + '</span>').join('');
+}
+
+function renderPlan(career, missing, matchPct) {
+  const plan = buildPlan(career, missing, matchPct);
+  document.getElementById('plan-summary').textContent = plan.summary;
+  const root = document.getElementById('plan-phases');
+  root.innerHTML = plan.phases.map(ph => `
+    <div class="phase-card">
+      <h6>Phase ${ph.phase}: ${ph.title} (${ph.duration})</h6>
+      <div class="focus">${ph.focus}</div>
+      <ul class="mb-0 ps-3">
+        ${ph.items.map(it => `<li><strong>${it.skill}</strong> — ${it.action}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+  window.__lastPlan = { career, missing, matchPct, plan };
+}
+
+function selectCareer(el) {
+  document.querySelectorAll('.career-selectable').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  const career = el.dataset.career;
+  const match = el.dataset.match || "0";
+  const conf = el.dataset.confidence || "0";
+  let matched = [], missing = [];
+  try { matched = JSON.parse(el.dataset.matched || "[]"); } catch(e) {}
+  try { missing = JSON.parse(el.dataset.missing || "[]"); } catch(e) {}
+  document.getElementById('view-career').textContent = career;
+  document.getElementById('view-match').textContent = match + "% skill match";
+  document.getElementById('view-conf').textContent = conf + "% confidence";
+  renderChips(document.getElementById('matched-chips'), matched, "have-chip");
+  renderChips(document.getElementById('missing-chips'), missing, "learn-chip");
+  renderPlan(career, missing, match);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.career-selectable').forEach(el => {
+    el.addEventListener('click', () => selectCareer(el));
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCareer(el); } });
+  });
+  const first = document.querySelector('.career-selectable');
+  if (first) selectCareer(first);
+
+  document.getElementById('btn-json').addEventListener('click', () => {
+    const payload = {
+      name: {{ name | tojson }},
+      predicted_career: {{ predicted_career | tojson }},
+      confidence: {{ confidence | tojson }},
+      skills: {{ skills | tojson }},
+      selected: window.__lastPlan || {},
+      top_careers: {{ top_careers | tojson }},
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "careercast_report.json";
+    a.click();
+  });
+});
+</script>
 </body>
 </html>
