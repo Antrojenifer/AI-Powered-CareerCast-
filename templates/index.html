@@ -1,19 +1,470 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>AI Powered CareerCast — Career Path Predictor</title>
+
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
     <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6254e7;
+            --primary-dark: #4c3fd1;
+            --secondary: #8b7cf6;
+            --background: #f7f8fc;
+            --white: #ffffff;
+            --text: #20233a;
+            --muted: #777b91;
+            --border: #e7e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Inter", "Segoe UI", sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+            backdrop-filter: blur(12px);
+        }
+
+        .navbar-brand {
+            color: var(--text);
+            font-size: 1.35rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .navbar-brand:hover {
+            color: var(--primary);
+        }
+
+        .brand-icon {
+            color: var(--primary);
+            margin-right: 8px;
+        }
+
+        .navbar-brand span {
+            color: var(--primary);
+        }
+
+        /* Hero */
+        .hero-section {
+            position: relative;
+            overflow: hidden;
+            padding: 75px 20px 55px;
+            background: linear-gradient(135deg, #f1efff, #f9f8ff 55%, #eeedff);
+        }
+
+        .hero-section::before,
+        .hero-section::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(120, 105, 240, 0.08);
+        }
+
+        .hero-section::before {
+            width: 250px;
+            height: 250px;
+            top: -100px;
+            left: -80px;
+        }
+
+        .hero-section::after {
+            width: 300px;
+            height: 300px;
+            bottom: -180px;
+            right: -70px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 17px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd8ff;
+            border-radius: 50px;
+            background: #ffffff;
+            color: var(--primary);
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .hero-title {
+            font-size: clamp(2rem, 5vw, 3.4rem);
+            font-weight: 850;
+            letter-spacing: -1.5px;
+            line-height: 1.15;
+            color: #20213b;
+        }
+
+        .hero-title span {
+            color: var(--primary);
+        }
+
+        .hero-sub {
+            max-width: 680px;
+            margin: 15px auto 0;
+            color: var(--muted);
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        /* Main card */
+        .main-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: 0 15px 45px rgba(39, 35, 90, 0.07);
+            overflow: hidden;
+        }
+
+        .card-heading {
+            margin-bottom: 25px;
+        }
+
+        .card-heading h2 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .card-heading p {
+            color: var(--muted);
+            font-size: 0.92rem;
+            margin: 0;
+        }
+
+        /* Mode tabs */
+        .mode-tabs {
+            display: flex;
+            gap: 10px;
+            padding: 7px;
+            margin-bottom: 30px;
+            background: #f4f3fb;
+            border-radius: 13px;
+        }
+
+        .mode-tab {
+            flex: 1;
+            padding: 13px 10px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: #73758b;
+            font-size: 0.9rem;
+            font-weight: 700;
+            transition: all 0.25s ease;
+        }
+
+        .mode-tab i {
+            margin-right: 6px;
+        }
+
+        .mode-tab.active {
+            background: var(--white);
+            color: var(--primary);
+            box-shadow: 0 3px 12px rgba(40, 35, 90, 0.08);
+        }
+
+        /* Form */
+        .form-label {
+            color: #34364f;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .form-control {
+            min-height: 48px;
+            padding: 12px 15px;
+            border: 1px solid #e1e2ed;
+            border-radius: 10px;
+            background: #fcfcff;
+            color: var(--text);
+            font-size: 0.92rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(98, 84, 231, 0.10);
+        }
+
+        .skills-textarea {
+            min-height: 125px;
+            resize: vertical;
+        }
+
+        .form-hint {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 0.79rem;
+        }
+
+        .optional-label {
+            color: #9294a7;
+            font-size: 0.76rem;
+            font-weight: 400;
+        }
+
+        /* Upload zone */
+        .upload-zone {
+            padding: 38px 20px;
+            border: 2px dashed #cbc6f6;
+            border-radius: 16px;
+            background: #faf9ff;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: #f1efff;
+        }
+
+        .upload-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 16px;
+            border-radius: 18px;
+            background: #ebe8ff;
+            color: var(--primary);
+            font-size: 1.9rem;
+        }
+
+        .upload-title {
+            margin-bottom: 6px;
+            font-weight: 750;
+            font-size: 1rem;
+        }
+
+        .upload-sub {
+            color: var(--muted);
+            font-size: 0.83rem;
+        }
+
+        .browse-btn {
+            padding: 8px 19px;
+            border: 1px solid #d8d3fa;
+            border-radius: 50px;
+            background: #fff;
+            color: var(--primary);
+            font-size: 0.83rem;
+            font-weight: 700;
+        }
+
+        .browse-btn:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .file-selected {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            padding: 9px 15px;
+            border-radius: 9px;
+            background: #eaf8ef;
+            color: #21834b;
+            font-size: 0.84rem;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        /* Submit button */
+        .btn-analyze {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 54px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, var(--primary), #8877f4);
+            color: #fff;
+            font-size: 0.98rem;
+            font-weight: 750;
+            box-shadow: 0 8px 20px rgba(98, 84, 231, 0.22);
+            transition: all 0.25s ease;
+        }
+
+        .btn-analyze:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, var(--primary-dark), #7665ed);
+            box-shadow: 0 12px 25px rgba(98, 84, 231, 0.3);
+        }
+
+        .btn-analyze:disabled {
+            opacity: 0.75;
+            cursor: not-allowed;
+        }
+
+        /* Feature cards */
+        .features-row {
+            margin-top: 25px;
+        }
+
+        .feature-pill {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            height: 100%;
+            padding: 15px 12px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: #fff;
+            transition: all 0.2s ease;
+        }
+
+        .feature-pill:hover {
+            transform: translateY(-3px);
+            border-color: #c9c3fa;
+            box-shadow: 0 7px 18px rgba(40, 35, 90, 0.06);
+        }
+
+        .pill-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #f0eeff;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .pill-label {
+            color: #45465d;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(5px);
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner-ring {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #e7e4ff;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .loading-overlay p {
+            margin-top: 18px;
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 50px;
+            padding: 23px 15px;
+            border-top: 1px solid var(--border);
+            background: #fff;
+            color: var(--muted);
+            font-size: 0.83rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 576px) {
+            .hero-section {
+                padding: 55px 15px 40px;
+            }
+
+            .hero-title {
+                letter-spacing: -0.8px;
+            }
+
+            .main-card {
+                border-radius: 16px;
+            }
+
+            .mode-tab {
+                font-size: 0.78rem;
+                padding: 12px 5px;
+            }
+
+            .mode-tab i {
+                margin-right: 3px;
+            }
+
+            .feature-pill {
+                padding: 12px 9px;
+            }
+
+            .pill-label {
+                font-size: 0.72rem;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <!-- Loading overlay -->
+    <!-- Loading Overlay -->
     <div class="loading-overlay" id="loadingOverlay">
         <div class="spinner-ring"></div>
-        <p>Analyzing your profile&hellip;</p>
+        <p>Analyzing your profile...</p>
+        <small class="text-muted">Please wait while AI predicts your career paths.</small>
     </div>
 
     <!-- Navbar -->
@@ -23,24 +474,41 @@
                 <i class="bi bi-briefcase-fill brand-icon"></i>
                 AI Powered Career<span>Cast</span>
             </a>
+
+            <div class="d-none d-sm-flex align-items-center gap-2">
+                <span class="badge rounded-pill text-bg-light px-3 py-2">
+                    <i class="bi bi-stars text-primary me-1"></i>
+                    AI Career Predictor
+                </span>
+            </div>
         </div>
     </nav>
 
-    <!-- Hero -->
+    <!-- Hero Section -->
     <section class="hero-section">
-        <div class="container text-center">
+        <div class="container text-center hero-content">
+
             <div class="hero-eyebrow">
-                <i class="bi bi-stars"></i> AI-Powered Career Matching
+                <i class="bi bi-stars"></i>
+                AI-Powered Career Matching
             </div>
-            <h1 class="hero-title mb-3">Find your best career path</h1>
-            <p class="hero-sub mb-0">
-                Upload your resume or paste your skills. Our AI matches you to the right career domains and tells you exactly what to learn next.
+
+            <h1 class="hero-title mb-3">
+                Discover Your <span>Perfect Career</span> Path
+            </h1>
+
+            <p class="hero-sub">
+                Upload your resume or enter your skills. Our AI analyzes your
+                profile, matches you with suitable career domains, and helps
+                you understand what to learn next.
             </p>
+
         </div>
     </section>
 
-    <!-- Flash messages -->
+    <!-- Flash Messages -->
     <div class="container mt-3">
+
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
@@ -51,177 +519,456 @@
                 {% endfor %}
             {% endif %}
         {% endwith %}
+
     </div>
 
-    <!-- Main Card -->
-    <div class="container pb-5" style="padding-top: 2rem;">
+    <!-- Main Content -->
+    <main class="container pb-5" style="padding-top: 2rem;">
+
         <div class="row justify-content-center">
             <div class="col-lg-8 col-xl-7">
 
+                <!-- Main Form Card -->
                 <div class="main-card">
+
                     <div class="p-4 p-md-5">
 
-                        <!-- Mode toggle -->
-                        <div class="mode-tabs">
-                            <button class="mode-tab active" id="skillsTab" type="button">
-                                <i class="bi bi-keyboard"></i> Paste Skills
-                            </button>
-                            <button class="mode-tab" id="resumeTab" type="button">
-                                <i class="bi bi-file-earmark-arrow-up"></i> Upload Resume
-                            </button>
+                        <div class="card-heading">
+                            <h2>Let's Build Your Career Profile</h2>
+                            <p>Choose an input method to get your personalized career predictions.</p>
                         </div>
 
-                        <form method="POST" action="{{ url_for('analyze') }}" enctype="multipart/form-data" id="mainForm">
+                        <!-- Input Mode Tabs -->
+                        <div class="mode-tabs">
+
+                            <button class="mode-tab active" id="skillsTab" type="button">
+                                <i class="bi bi-keyboard"></i>
+                                Paste Skills
+                            </button>
+
+                            <button class="mode-tab" id="resumeTab" type="button">
+                                <i class="bi bi-file-earmark-arrow-up"></i>
+                                Upload Resume
+                            </button>
+
+                        </div>
+
+                        <!-- Form -->
+                        <form method="POST"
+                              action="{{ url_for('analyze') }}"
+                              enctype="multipart/form-data"
+                              id="mainForm">
+
                             <input type="hidden" name="input_mode" id="inputMode" value="skills">
 
-                            <!-- Paste Skills mode: name, email, experience, education, skills -->
+                            <!-- Paste Skills Pane -->
                             <div id="skillsPane">
+
                                 <div class="row g-3 mb-4">
+
                                     <div class="col-sm-6">
-                                        <label class="form-label">Your name</label>
-                                        <input type="text" name="name" class="form-control" placeholder="Your Name">
+                                        <label class="form-label" for="name">
+                                            Your Name
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            name="name"
+                                            id="name"
+                                            class="form-control"
+                                            placeholder="Enter your name"
+                                        >
                                     </div>
+
                                     <div class="col-sm-6">
-                                        <label class="form-label">Email <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)">(optional)</span></label>
-                                        <input type="email" name="email" class="form-control" placeholder="Your Email">
+                                        <label class="form-label" for="email">
+                                            Email
+                                            <span class="optional-label">(Optional)</span>
+                                        </label>
+
+                                        <input
+                                            type="email"
+                                            name="email"
+                                            id="email"
+                                            class="form-control"
+                                            placeholder="Enter your email"
+                                        >
                                     </div>
+
                                     <div class="col-sm-6">
-                                        <label class="form-label">Years of experience</label>
-                                        <input type="number" name="experience" class="form-control" min="0" max="40" placeholder="0" value="0">
+                                        <label class="form-label" for="experience">
+                                            Years of Experience
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            name="experience"
+                                            id="experience"
+                                            class="form-control"
+                                            min="0"
+                                            max="40"
+                                            value="0"
+                                            placeholder="0"
+                                        >
                                     </div>
+
                                     <div class="col-sm-6">
-                                        <label class="form-label">Education <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)">(optional)</span></label>
-                                        <input type="text" name="degree" class="form-control" placeholder="Your Education">
+                                        <label class="form-label" for="degree">
+                                            Education
+                                            <span class="optional-label">(Optional)</span>
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            name="degree"
+                                            id="degree"
+                                            class="form-control"
+                                            placeholder="e.g. B.Sc Computer Science"
+                                        >
                                     </div>
+
                                 </div>
-                                <label class="form-label">Your skills</label>
-                                <textarea name="skills" class="form-control skills-textarea" rows="4"
-                                    placeholder="Python, SQL, Power BI, Machine Learning, HTML, CSS…"></textarea>
-                                <p class="form-hint">Separate skills with commas. Free-form text also works.</p>
+
+                                <div class="mb-3">
+
+                                    <label class="form-label" for="skills">
+                                        Your Skills
+                                    </label>
+
+                                    <textarea
+                                        name="skills"
+                                        id="skills"
+                                        class="form-control skills-textarea"
+                                        rows="4"
+                                        placeholder="Python, SQL, Power BI, Machine Learning, HTML, CSS..."
+                                    ></textarea>
+
+                                    <p class="form-hint">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        Separate skills with commas. You can also enter free-form text.
+                                    </p>
+
+                                </div>
+
                             </div>
 
-                            <!-- Upload Resume mode: only file upload -->
-                            <div id="resumePane" style="display:none;">
-                                <label class="form-label">Upload resume</label>
+                            <!-- Resume Upload Pane -->
+                            <div id="resumePane" style="display: none;">
+
+                                <label class="form-label">
+                                    Upload Your Resume
+                                </label>
+
                                 <div class="upload-zone" id="uploadZone">
+
                                     <div class="upload-icon">
                                         <i class="bi bi-cloud-arrow-up"></i>
                                     </div>
-                                    <p class="upload-title">Drop your resume here</p>
-                                    <p class="upload-sub">PDF or DOCX · Max 5 MB</p>
-                                    <input type="file" name="resume" id="resumeInput" class="d-none" accept=".pdf,.docx">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary"
-                                        onclick="document.getElementById('resumeInput').click(); event.stopPropagation();"
-                                        style="border-radius:50px; font-size:0.8rem; padding: 5px 14px;">
-                                        Browse files
+
+                                    <p class="upload-title">
+                                        Drag and drop your resume here
+                                    </p>
+
+                                    <p class="upload-sub">
+                                        Supported formats: PDF or DOCX · Maximum size: 5 MB
+                                    </p>
+
+                                    <input
+                                        type="file"
+                                        name="resume"
+                                        id="resumeInput"
+                                        class="d-none"
+                                        accept=".pdf,.docx"
+                                    >
+
+                                    <button
+                                        type="button"
+                                        class="browse-btn"
+                                        id="browseBtn"
+                                    >
+                                        <i class="bi bi-folder2-open me-1"></i>
+                                        Browse Files
                                     </button>
+
                                     <div id="fileName"></div>
+
                                 </div>
-                                <p class="form-hint mt-2">Name, skills, education and experience are extracted automatically from your resume.</p>
+
+                                <p class="form-hint mt-3">
+                                    <i class="bi bi-lightbulb me-1"></i>
+                                    Your name, skills, education, and experience will be extracted automatically from your resume.
+                                </p>
+
                             </div>
 
-                            <div style="margin-top: 1.5rem;">
-                                <button type="submit" class="btn-analyze" id="analyzeBtn">
+                            <!-- Submit -->
+                            <div class="mt-4">
+
+                                <button
+                                    type="submit"
+                                    class="btn-analyze"
+                                    id="analyzeBtn"
+                                >
                                     <i class="bi bi-stars"></i>
                                     Analyze &amp; Predict Career Paths
+                                    <i class="bi bi-arrow-right"></i>
                                 </button>
+
                             </div>
+
                         </form>
+
                     </div>
                 </div>
 
-                <!-- Feature pills -->
-                <div class="row g-2 features-row">
+                <!-- Features -->
+                <div class="row g-3 features-row">
+
                     <div class="col-6 col-md-3">
                         <div class="feature-pill">
-                            <div class="pill-icon"><i class="bi bi-file-earmark-text"></i></div>
+                            <div class="pill-icon">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </div>
                             <div class="pill-label">Resume Parsing</div>
                         </div>
                     </div>
+
                     <div class="col-6 col-md-3">
                         <div class="feature-pill">
-                            <div class="pill-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                            <div class="pill-icon">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
                             <div class="pill-label">Career Ranking</div>
                         </div>
                     </div>
+
                     <div class="col-6 col-md-3">
                         <div class="feature-pill">
-                            <div class="pill-icon"><i class="bi bi-lightbulb"></i></div>
+                            <div class="pill-icon">
+                                <i class="bi bi-lightbulb"></i>
+                            </div>
                             <div class="pill-label">Skill Gap Tips</div>
                         </div>
                     </div>
+
                     <div class="col-6 col-md-3">
                         <div class="feature-pill">
-                            <div class="pill-icon"><i class="bi bi-bar-chart"></i></div>
+                            <div class="pill-icon">
+                                <i class="bi bi-bar-chart"></i>
+                            </div>
                             <div class="pill-label">Match Score</div>
                         </div>
                     </div>
+
                 </div>
 
             </div>
         </div>
-    </div>
 
-    <footer class="text-center py-4 border-top" style="background:var(--white); margin-top: 2rem;">
-        <small>AI Powered CareerCast &middot; AI Career Path Prediction System</small>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center">
+        <div class="container">
+            <div class="fw-bold mb-1">
+                <i class="bi bi-briefcase-fill text-primary me-1"></i>
+                AI Powered CareerCast
+            </div>
+            <small>AI Career Path Prediction System · Discover your potential.</small>
+        </div>
     </footer>
 
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
     <script>
-        // Mode switching
-        const skillsTab = document.getElementById('skillsTab');
-        const resumeTab = document.getElementById('resumeTab');
-        const skillsPane = document.getElementById('skillsPane');
-        const resumePane = document.getElementById('resumePane');
-        const inputMode = document.getElementById('inputMode');
+        // -----------------------------------------
+        // Input Mode Switching
+        // -----------------------------------------
 
-        skillsTab.addEventListener('click', () => {
-            skillsTab.classList.add('active');
-            resumeTab.classList.remove('active');
-            skillsPane.style.display = '';
-            resumePane.style.display = 'none';
-            inputMode.value = 'skills';
+        const skillsTab = document.getElementById("skillsTab");
+        const resumeTab = document.getElementById("resumeTab");
+
+        const skillsPane = document.getElementById("skillsPane");
+        const resumePane = document.getElementById("resumePane");
+
+        const inputMode = document.getElementById("inputMode");
+
+        skillsTab.addEventListener("click", () => {
+            skillsTab.classList.add("active");
+            resumeTab.classList.remove("active");
+
+            skillsPane.style.display = "";
+            resumePane.style.display = "none";
+
+            inputMode.value = "skills";
         });
-        resumeTab.addEventListener('click', () => {
-            resumeTab.classList.add('active');
-            skillsTab.classList.remove('active');
-            resumePane.style.display = '';
-            skillsPane.style.display = 'none';
-            inputMode.value = 'resume';
+
+        resumeTab.addEventListener("click", () => {
+            resumeTab.classList.add("active");
+            skillsTab.classList.remove("active");
+
+            resumePane.style.display = "";
+            skillsPane.style.display = "none";
+
+            inputMode.value = "resume";
         });
 
-        // File upload
-        const zone = document.getElementById('uploadZone');
-        const input = document.getElementById('resumeInput');
-        const fileNameEl = document.getElementById('fileName');
 
-        zone.addEventListener('click', () => input.click());
-        zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
-        zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
-        zone.addEventListener('drop', e => {
-            e.preventDefault();
-            zone.classList.remove('dragover');
-            if (e.dataTransfer.files.length) {
-                input.files = e.dataTransfer.files;
-                setFileName(e.dataTransfer.files[0].name);
+        // -----------------------------------------
+        // Resume File Upload
+        // -----------------------------------------
+
+        const uploadZone = document.getElementById("uploadZone");
+        const resumeInput = document.getElementById("resumeInput");
+        const fileNameEl = document.getElementById("fileName");
+        const browseBtn = document.getElementById("browseBtn");
+
+        browseBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            resumeInput.click();
+        });
+
+        uploadZone.addEventListener("click", (event) => {
+            if (event.target !== browseBtn) {
+                resumeInput.click();
             }
         });
-        input.addEventListener('change', () => {
-            if (input.files.length) setFileName(input.files[0].name);
+
+        uploadZone.addEventListener("dragover", (event) => {
+            event.preventDefault();
+            uploadZone.classList.add("dragover");
         });
-        function setFileName(name) {
-            fileNameEl.innerHTML = `<span class="file-selected"><i class="bi bi-check-circle-fill"></i>${name}</span>`;
+
+        uploadZone.addEventListener("dragleave", (event) => {
+            if (!uploadZone.contains(event.relatedTarget)) {
+                uploadZone.classList.remove("dragover");
+            }
+        });
+
+        uploadZone.addEventListener("drop", (event) => {
+            event.preventDefault();
+            uploadZone.classList.remove("dragover");
+
+            if (event.dataTransfer.files.length) {
+                const file = event.dataTransfer.files[0];
+
+                try {
+                    const transfer = new DataTransfer();
+                    transfer.items.add(file);
+                    resumeInput.files = transfer.files;
+                    validateAndShowFile(file);
+                } catch (error) {
+                    fileNameEl.textContent = "Unable to select this file. Please browse again.";
+                }
+            }
+        });
+
+        resumeInput.addEventListener("change", () => {
+            if (resumeInput.files.length) {
+                validateAndShowFile(resumeInput.files[0]);
+            }
+        });
+
+        function validateAndShowFile(file) {
+            const allowedExtensions = [".pdf", ".docx"];
+            const fileName = file.name.toLowerCase();
+
+            const validExtension = allowedExtensions.some(extension =>
+                fileName.endsWith(extension)
+            );
+
+            const maxSize = 5 * 1024 * 1024;
+
+            if (!validExtension) {
+                resumeInput.value = "";
+                fileNameEl.innerHTML =
+                    '<span class="text-danger small">Please upload a PDF or DOCX file.</span>';
+                return false;
+            }
+
+            if (file.size > maxSize) {
+                resumeInput.value = "";
+                fileNameEl.innerHTML =
+                    '<span class="text-danger small">File size must not exceed 5 MB.</span>';
+                return false;
+            }
+
+            fileNameEl.innerHTML = "";
+
+            const selected = document.createElement("div");
+            selected.className = "file-selected";
+
+            const icon = document.createElement("i");
+            icon.className = "bi bi-check-circle-fill";
+
+            const name = document.createElement("span");
+            name.textContent = file.name;
+
+            selected.appendChild(icon);
+            selected.appendChild(name);
+
+            fileNameEl.appendChild(selected);
+
+            return true;
         }
 
-        // Loading state
-        const form = document.getElementById('mainForm');
-        const overlay = document.getElementById('loadingOverlay');
-        const btn = document.getElementById('analyzeBtn');
-        form.addEventListener('submit', () => {
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-ring" style="width:20px;height:20px;border-width:2px;"></span> Analyzing…';
-            overlay.classList.add('active');
+
+        // -----------------------------------------
+        // Form Validation and Loading State
+        // -----------------------------------------
+
+        const form = document.getElementById("mainForm");
+        const overlay = document.getElementById("loadingOverlay");
+        const analyzeBtn = document.getElementById("analyzeBtn");
+
+        form.addEventListener("submit", (event) => {
+
+            if (inputMode.value === "skills") {
+
+                const skills = document.getElementById("skills").value.trim();
+
+                if (!skills) {
+                    event.preventDefault();
+
+                    document.getElementById("skills").focus();
+                    alert("Please enter your skills before analyzing.");
+
+                    return;
+                }
+
+            } else {
+
+                if (!resumeInput.files.length) {
+                    event.preventDefault();
+
+                    alert("Please upload your resume before analyzing.");
+
+                    return;
+                }
+
+                const file = resumeInput.files[0];
+
+                if (!validateAndShowFile(file)) {
+                    event.preventDefault();
+                    return;
+                }
+
+            }
+
+            // Show loading overlay only when form is valid
+            analyzeBtn.disabled = true;
+
+            analyzeBtn.innerHTML = `
+                <span class="spinner-border spinner-border-sm" role="status"></span>
+                Analyzing...
+            `;
+
+            overlay.classList.add("active");
+
         });
+
     </script>
+
 </body>
 </html>

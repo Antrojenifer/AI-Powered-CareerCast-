@@ -1,331 +1,1506 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Results — AI-Powered Career Intelligence Platform</title>
+
+    <title>Career Analysis — AI Powered CareerCast</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
     <style>
-        .metric-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.5rem; }
-        @media(max-width:768px){ .metric-row{ grid-template-columns:1fr 1fr; } }
-        .metric-box { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:1rem 1.15rem; }
-        .metric-box .lbl { font-size:0.75rem; color:#64748b; text-transform:uppercase; letter-spacing:.04em; }
-        .metric-box .val { font-size:1.35rem; font-weight:700; color:#0f172a; margin-top:.25rem; }
-        .career-selectable { cursor:pointer; border:1px solid #e2e8f0; border-radius:10px; padding:.85rem 1rem; margin-bottom:.65rem; background:#fff; transition:.15s; }
-        .career-selectable:hover, .career-selectable.active { border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.15); }
-        .have-chip { display:inline-block; background:#dcfce7; color:#166534; border-radius:999px; padding:.25rem .65rem; margin:.15rem; font-size:.82rem; font-weight:600; }
-        .learn-chip { display:inline-block; background:#fee2e2; color:#991b1b; border-radius:999px; padding:.25rem .65rem; margin:.15rem; font-size:.82rem; font-weight:600; }
-        .phase-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:.9rem 1rem; margin-bottom:.6rem; }
-        .phase-card h6 { font-size:.9rem; font-weight:700; margin-bottom:.2rem; }
-        .phase-card .focus { font-size:.78rem; color:#64748b; margin-bottom:.45rem; }
-        .domain-panel { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:1.25rem; }
-        .viewing-badge { display:inline-block; background:#dbeafe; color:#1d4ed8; border-radius:6px; padding:.2rem .55rem; font-weight:600; font-size:.85rem; }
-        .export-btns .btn { margin-right:.5rem; margin-bottom:.4rem; }
-        .career-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-        .career-bar-fill { height: 100%; border-radius: 999px; }
-        .bar-1 { background: #2563eb; } .bar-2 { background: #7c3aed; } .bar-3 { background: #059669; }
-        .bar-4 { background: #d97706; } .bar-5 { background: #dc2626; }
-        .skill-tag { display:inline-block; background:#eff6ff; color:#1d4ed8; border-radius:999px; padding:.2rem .55rem; margin:.15rem; font-size:.8rem; }
-        .best-fit-badge { background:#dbeafe; color:#1e40af; padding:.35rem .75rem; border-radius:999px; font-weight:600; font-size:.85rem; }
-        .profile-card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:1.15rem 1.25rem; }
-        .section-card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; overflow:hidden; }
-        .section-card-header { padding:1rem 1.25rem; border-bottom:1px solid #e2e8f0; }
-        .section-card-header h5 { margin:0; font-size:1rem; }
-        .section-card-header p { margin:0; font-size:.82rem; color:#64748b; }
-        .section-card-body { padding:1rem 1.25rem; }
-        .dash-nav { background:#fff; border-bottom:1px solid #e2e8f0; }
-        .btn-back { font-size:.9rem; text-decoration:none; color:#334155; }
+        :root {
+            --primary: #6254e7;
+            --primary-dark: #4c3fd1;
+            --background: #f7f8fc;
+            --white: #ffffff;
+            --text: #20233a;
+            --muted: #777b91;
+            --border: #e7e8f0;
+            --purple-light: #f0eeff;
+            --green: #159957;
+            --red: #dc5353;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+
+        /* Navbar */
+        .dash-nav {
+            background: rgba(255,255,255,.96);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            color: var(--text);
+            font-weight: 800;
+            font-size: 1.25rem;
+        }
+
+        .navbar-brand:hover {
+            color: var(--primary);
+        }
+
+        .navbar-brand i {
+            color: var(--primary);
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 17px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: .85rem;
+            font-weight: 650;
+            transition: .2s;
+        }
+
+        .btn-back:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--purple-light);
+        }
+
+        /* Page heading */
+        .page-heading {
+            padding: 25px 0 20px;
+        }
+
+        .page-eyebrow {
+            color: var(--primary);
+            font-size: .78rem;
+            font-weight: 750;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+        }
+
+        .page-heading h1 {
+            font-size: clamp(1.7rem, 4vw, 2.3rem);
+            font-weight: 850;
+            letter-spacing: -.7px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: .92rem;
+        }
+
+        /* Metric cards */
+        .metric-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .metric-box {
+            position: relative;
+            overflow: hidden;
+            padding: 20px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            box-shadow: 0 4px 14px rgba(30,30,70,.025);
+            transition: .2s;
+        }
+
+        .metric-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 22px rgba(30,30,70,.07);
+        }
+
+        .metric-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 39px;
+            height: 39px;
+            border-radius: 11px;
+            background: var(--purple-light);
+            color: var(--primary);
+            font-size: 1.15rem;
+            margin-bottom: 14px;
+        }
+
+        .metric-box .lbl {
+            color: var(--muted);
+            font-size: .72rem;
+            font-weight: 750;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+        .metric-box .val {
+            margin-top: 6px;
+            color: var(--text);
+            font-size: 1.35rem;
+            font-weight: 850;
+            overflow-wrap: anywhere;
+        }
+
+        .metric-box .sub {
+            margin-top: 5px;
+            color: #999bad;
+            font-size: .75rem;
+        }
+
+        /* General sections */
+        .section-card {
+            overflow: hidden;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 14px rgba(30,30,70,.025);
+        }
+
+        .section-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 18px 21px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-card-header h5 {
+            margin: 0;
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        .section-card-header p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: .79rem;
+        }
+
+        .section-card-body {
+            padding: 20px;
+        }
+
+        .section-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 37px;
+            height: 37px;
+            border-radius: 10px;
+            background: var(--purple-light);
+            color: var(--primary);
+            font-size: 1.05rem;
+        }
+
+        /* Chart */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            height: 300px;
+            margin: auto;
+        }
+
+        .chart-legend-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .chart-legend-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f5;
+            font-size: .86rem;
+        }
+
+        .chart-legend-list li:last-child {
+            border-bottom: 0;
+        }
+
+        /* Profile */
+        .profile-card {
+            padding: 20px;
+            margin-bottom: 22px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        .profile-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--purple-light);
+            color: var(--primary);
+            font-size: 1.35rem;
+        }
+
+        .profile-name {
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+
+        .profile-info {
+            color: var(--muted);
+            font-size: .82rem;
+        }
+
+        .best-fit-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border-radius: 50px;
+            background: #eaf8ef;
+            color: #16814b;
+            font-size: .8rem;
+            font-weight: 750;
+        }
+
+        /* Skill tags */
+        .skill-tag {
+            display: inline-block;
+            margin: 4px 3px 0 0;
+            padding: 6px 11px;
+            border-radius: 50px;
+            background: #f0eeff;
+            color: var(--primary-dark);
+            font-size: .77rem;
+            font-weight: 650;
+        }
+
+        /* Career ranking */
+        .career-selectable {
+            cursor: pointer;
+            padding: 15px;
+            margin-bottom: 11px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+            transition: .2s;
+        }
+
+        .career-selectable:hover {
+            border-color: #b9b0fa;
+            background: #fcfbff;
+        }
+
+        .career-selectable.active {
+            border-color: var(--primary);
+            background: #f8f7ff;
+            box-shadow: 0 0 0 3px rgba(98,84,231,.09);
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 27px;
+            height: 27px;
+            margin-right: 7px;
+            border-radius: 8px;
+            background: var(--purple-light);
+            color: var(--primary);
+            font-size: .75rem;
+            font-weight: 800;
+        }
+
+        .career-name {
+            font-size: .88rem;
+            font-weight: 750;
+        }
+
+        .career-score {
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .career-confidence {
+            color: var(--muted);
+            font-size: .72rem;
+        }
+
+        .career-bar {
+            height: 7px;
+            overflow: hidden;
+            border-radius: 50px;
+            background: #eeedf5;
+        }
+
+        .career-bar-fill {
+            height: 100%;
+            border-radius: 50px;
+            transition: width .4s ease;
+        }
+
+        .bar-1 { background: #6254e7; }
+        .bar-2 { background: #8c70e8; }
+        .bar-3 { background: #159957; }
+        .bar-4 { background: #e39b39; }
+        .bar-5 { background: #df6666; }
+
+        /* Domain details */
+        .domain-panel {
+            height: 100%;
+            padding: 21px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        .domain-label {
+            color: var(--muted);
+            font-size: .76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        .viewing-badge {
+            display: inline-block;
+            padding: 8px 13px;
+            border-radius: 9px;
+            background: var(--purple-light);
+            color: var(--primary-dark);
+            font-size: .92rem;
+            font-weight: 800;
+        }
+
+        .detail-heading {
+            margin: 20px 0 10px;
+            font-size: .86rem;
+            font-weight: 800;
+        }
+
+        .have-chip,
+        .learn-chip {
+            display: inline-block;
+            margin: 3px;
+            padding: 6px 11px;
+            border-radius: 50px;
+            font-size: .76rem;
+            font-weight: 650;
+        }
+
+        .have-chip {
+            background: #e7f8ee;
+            color: #167544;
+        }
+
+        .learn-chip {
+            background: #fff0ee;
+            color: #bd4949;
+        }
+
+        .match-info {
+            display: inline-block;
+            padding: 7px 10px;
+            margin: 4px 4px 0 0;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fafaff;
+            color: #55566e;
+            font-size: .77rem;
+            font-weight: 650;
+        }
+
+        /* Learning plan */
+        .plan-summary {
+            color: var(--muted);
+            font-size: .82rem;
+            line-height: 1.6;
+        }
+
+        .phase-card {
+            padding: 14px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fafaff;
+        }
+
+        .phase-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .phase-card h6 {
+            margin: 0;
+            font-size: .85rem;
+            font-weight: 800;
+        }
+
+        .phase-duration {
+            padding: 5px 8px;
+            border-radius: 50px;
+            background: #eeebff;
+            color: var(--primary);
+            font-size: .69rem;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .phase-card .focus {
+            color: var(--muted);
+            font-size: .75rem;
+            margin-bottom: 8px;
+        }
+
+        .phase-card ul {
+            padding-left: 18px;
+            margin: 0;
+            font-size: .78rem;
+            line-height: 1.7;
+        }
+
+        /* Export */
+        .export-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            padding-top: 17px;
+            margin-top: 17px;
+            border-top: 1px solid var(--border);
+        }
+
+        .export-btns .btn {
+            border-radius: 9px;
+            font-size: .8rem;
+            font-weight: 650;
+            padding: 8px 13px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        /* Model performance */
+        .performance-item {
+            min-width: 100px;
+            flex: 1;
+            padding: 13px 16px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: #fafaff;
+        }
+
+        .performance-item .label {
+            color: var(--muted);
+            font-size: .73rem;
+            margin-bottom: 6px;
+        }
+
+        .performance-item strong {
+            color: var(--primary);
+            font-size: 1.25rem;
+        }
+
+        footer {
+            margin-top: 35px;
+            padding: 22px 10px;
+            border-top: 1px solid var(--border);
+            background: #fff;
+            color: var(--muted);
+            font-size: .8rem;
+        }
+
+        @media(max-width: 768px) {
+            .metric-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-container {
+                height: 270px;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .metric-box {
+                padding: 14px;
+            }
+
+            .metric-box .val {
+                font-size: 1.1rem;
+            }
+
+            .section-card-body {
+                padding: 15px;
+            }
+
+            .section-card-header {
+                padding: 15px;
+            }
+
+            .domain-panel {
+                padding: 16px;
+            }
+
+            .career-selectable {
+                padding: 12px;
+            }
+        }
     </style>
 </head>
+
 <body>
+
+<!-- Navbar -->
 <nav class="navbar dash-nav sticky-top">
     <div class="container d-flex align-items-center justify-content-between">
-        <a class="navbar-brand" href="/">AI-Powered CareerCast</a>
-        <a href="/" class="btn-back">New analysis</a>
+
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-briefcase-fill me-2"></i>
+            AI Powered Career<span style="color:#6254e7;">Cast</span>
+        </a>
+
+        <a href="/" class="btn-back">
+            <i class="bi bi-plus-circle"></i>
+            New Analysis
+        </a>
+
     </div>
 </nav>
 
-<div class="container py-4">
-    <p class="text-muted mb-2" style="font-size:.9rem;">Milestone 1 · 2 · 3 · 4 — prediction, ranking, skill gap, learning plan</p>
-    <h1 class="h3 mb-3">Your Career Analysis</h1>
+<main class="container py-4">
 
+    <!-- Page Heading -->
+    <div class="page-heading">
+
+        <div class="page-eyebrow">
+            <i class="bi bi-stars me-1"></i>
+            AI Career Intelligence Dashboard
+        </div>
+
+        <h1>Your Career Analysis</h1>
+
+        <p>
+            Explore your career matches, identify skill gaps, and follow
+            your personalized learning roadmap.
+        </p>
+
+    </div>
+
+    <!-- Metric Cards -->
     <div class="metric-row">
+
         <div class="metric-box">
+            <div class="metric-icon">
+                <i class="bi bi-briefcase"></i>
+            </div>
             <div class="lbl">Top Career</div>
             <div class="val">{{ predicted_career }}</div>
+            <div class="sub">Your strongest career match</div>
         </div>
+
         <div class="metric-box">
+            <div class="metric-icon">
+                <i class="bi bi-bullseye"></i>
+            </div>
             <div class="lbl">Confidence</div>
             <div class="val">{{ confidence }}%</div>
+            <div class="sub">Prediction confidence score</div>
         </div>
+
         <div class="metric-box">
+            <div class="metric-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
             <div class="lbl">Skill Match</div>
-            <div class="val">{{ top_careers[0].skill_match if top_careers else 0 }}%</div>
+            <div class="val">
+                {{ top_careers[0].skill_match if top_careers else 0 }}%
+            </div>
+            <div class="sub">Skills aligned with top career</div>
         </div>
+
         <div class="metric-box">
-            <div class="lbl">Model</div>
-            <div class="val" style="font-size:1.05rem;">{{ model_used | default('logistic_regression') | replace('_',' ') | title }}</div>
+            <div class="metric-icon">
+                <i class="bi bi-cpu"></i>
+            </div>
+            <div class="lbl">Model Used</div>
+            <div class="val" style="font-size:1rem;">
+                {{ model_used | default('logistic_regression') | replace('_',' ') | title }}
+            </div>
+            <div class="sub">AI prediction model</div>
         </div>
+
     </div>
 
+    <!-- Career Overview Chart -->
     <div class="section-card mb-4">
+
         <div class="section-card-header">
-            <h5>Domain match overview</h5>
-            <p class="mb-0">Circular view of skill-match % across domains (larger slice = stronger match)</p>
+
+            <div>
+                <h5>
+                    <i class="bi bi-pie-chart-fill me-2" style="color:#6254e7;"></i>
+                    Career Domain Overview
+                </h5>
+                <p>Compare skill-match percentages across predicted career domains.</p>
+            </div>
+
+            <span class="badge rounded-pill text-bg-light">
+                {{ top_careers | length }} Domains
+            </span>
+
         </div>
+
         <div class="section-card-body">
+
             <div class="row align-items-center">
-                <div class="col-md-6 d-flex justify-content-center">
-                    <div style="position:relative; width:min(320px,100%); height:320px;">
+
+                <div class="col-md-6">
+
+                    <div class="chart-container">
                         <canvas id="domainPieChart"></canvas>
                     </div>
+
                 </div>
+
                 <div class="col-md-6">
-                    <ul class="list-unstyled mb-0">
-                    {% for item in top_careers %}
-                        <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
-                            <span>#{{ loop.index }} {{ item.career }}</span>
+
+                    <h6 class="fw-bold mb-2">Career Match Breakdown</h6>
+
+                    <ul class="chart-legend-list">
+
+                        {% for item in top_careers %}
+
+                        <li>
+                            <span>
+                                <span class="text-muted me-2">#{{ loop.index }}</span>
+                                {{ item.career }}
+                            </span>
+
                             <strong>{{ item.skill_match }}%</strong>
                         </li>
-                    {% endfor %}
+
+                        {% endfor %}
+
                     </ul>
+
                 </div>
+
             </div>
+
         </div>
     </div>
 
-    <div class="profile-card mb-4">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div>
-                <strong>{{ name }}</strong>
-                <span class="text-muted ms-2" style="font-size:.9rem;">
-                    {% if degree %}{{ degree }} · {% endif %}{{ experience }} yr experience
-                </span>
-            </div>
-            <span class="best-fit-badge">{{ predicted_career }}</span>
-        </div>
-        {% if skills %}
-        <div class="mt-2 pt-2" style="border-top:1px solid #e2e8f0;">
-            {% for skill in skills %}<span class="skill-tag">{{ skill }}</span>{% endfor %}
-        </div>
-        {% endif %}
-    </div>
+    <!-- Profile -->
+    <div class="profile-card">
 
-    <div class="row g-4">
-        <div class="col-lg-6">
-            <div class="section-card">
-                <div class="section-card-header">
-                    <h5>Career ranking</h5>
-                    <p class="mb-0">Click a domain to see skills you have, skills to learn, and study plan</p>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="profile-avatar">
+                    <i class="bi bi-person-fill"></i>
                 </div>
-                <div class="section-card-body">
-                    {% set bar_classes = ['bar-1','bar-2','bar-3','bar-4','bar-5'] %}
-                    {% for item in top_careers %}
-                    <div class="career-selectable{% if loop.first %} active{% endif %}"
-                         role="button" tabindex="0"
-                         data-career="{{ item.career }}"
-                         data-match="{{ item.skill_match }}"
-                         data-confidence="{{ item.confidence }}"
-                         data-missing='{{ item.missing_skills | default([]) | tojson }}'
-                         data-matched='{{ item.matched_skills | default([]) | tojson }}'>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <span class="badge bg-primary me-1">#{{ loop.index }}</span>
-                                <strong>{{ item.career }}</strong>
-                            </div>
-                            <div class="text-end" style="font-size:.85rem;">
-                                <div>{{ item.skill_match }}% skill match</div>
-                                <div class="text-muted">{{ item.confidence }}% confidence</div>
-                            </div>
-                        </div>
-                        <div class="career-bar mt-2">
-                            <div class="career-bar-fill {{ bar_classes[loop.index0] if loop.index0 < 5 else 'bar-5' }}"
-                                 style="width:{{ item.skill_match if item.skill_match > 0 else 5 }}%;"></div>
-                        </div>
+
+                <div>
+                    <div class="profile-name">{{ name }}</div>
+
+                    <div class="profile-info">
+                        {% if degree %}
+                            {{ degree }} ·
+                        {% endif %}
+                        {{ experience }} years experience
                     </div>
-                    {% endfor %}
                 </div>
+
             </div>
+
+            <span class="best-fit-badge">
+                <i class="bi bi-patch-check-fill"></i>
+                Best Fit: {{ predicted_career }}
+            </span>
+
         </div>
 
+        {% if skills %}
+
+        <div class="mt-3 pt-3" style="border-top:1px solid #e7e8f0;">
+
+            <div class="small fw-bold mb-2">Your Skills</div>
+
+            {% for skill in skills %}
+                <span class="skill-tag">{{ skill }}</span>
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Career Ranking and Domain Details -->
+    <div class="row g-4">
+
+        <!-- Career Ranking -->
         <div class="col-lg-6">
+
+            <div class="section-card h-100">
+
+                <div class="section-card-header">
+
+                    <div>
+                        <h5>
+                            <i class="bi bi-trophy-fill me-2" style="color:#e3a32c;"></i>
+                            Career Ranking
+                        </h5>
+                        <p>Choose a career to explore its skill requirements.</p>
+                    </div>
+
+                </div>
+
+                <div class="section-card-body">
+
+                    {% set bar_classes = ['bar-1','bar-2','bar-3','bar-4','bar-5'] %}
+
+                    {% for item in top_careers %}
+
+                    <div
+                        class="career-selectable{% if loop.first %} active{% endif %}"
+                        role="button"
+                        tabindex="0"
+                        aria-pressed="{{ 'true' if loop.first else 'false' }}"
+                        data-career="{{ item.career }}"
+                        data-match="{{ item.skill_match }}"
+                        data-confidence="{{ item.confidence }}"
+                        data-missing='{{ item.missing_skills | default([]) | tojson | forceescape }}'
+                        data-matched='{{ item.matched_skills | default([]) | tojson | forceescape }}"
+                    >
+
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+
+                            <div class="d-flex align-items-center">
+                                <span class="rank-badge">#{{ loop.index }}</span>
+                                <span class="career-name">{{ item.career }}</span>
+                            </div>
+
+                            <div class="text-end">
+
+                                <div class="career-score">
+                                    {{ item.skill_match }}% match
+                                </div>
+
+                                <div class="career-confidence">
+                                    {{ item.confidence }}% confidence
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="career-bar mt-3">
+
+                            <div
+                                class="career-bar-fill {{ bar_classes[loop.index0] if loop.index0 < 5 else 'bar-5' }}"
+                                style="width:{{ item.skill_match if item.skill_match > 0 else 5 }}%;"
+                            ></div>
+
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <p class="text-muted mb-0">
+                        No career predictions are available.
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Selected Career Details -->
+        <div class="col-lg-6">
+
             <div class="domain-panel">
-                <div class="mb-2 text-muted" style="font-size:.85rem;">Currently viewing</div>
-                <h4 class="mb-3"><span class="viewing-badge" id="view-career">{{ predicted_career }}</span></h4>
-                <div class="mb-2">
-                    <span class="badge text-bg-light border" id="view-match">{{ top_careers[0].skill_match if top_careers else 0 }}% skill match</span>
-                    <span class="badge text-bg-light border" id="view-conf">{{ top_careers[0].confidence if top_careers else confidence }}% confidence</span>
+
+                <div class="domain-label mb-2">
+                    <i class="bi bi-eye me-1"></i>
+                    Currently Viewing
                 </div>
 
-                <h6 class="mt-3">Skills you already have for this domain</h6>
+                <h4 class="mb-3">
+                    <span class="viewing-badge" id="view-career">
+                        {{ predicted_career }}
+                    </span>
+                </h4>
+
+                <div class="mb-3">
+
+                    <span class="match-info" id="view-match">
+                        {{ top_careers[0].skill_match if top_careers else 0 }}% skill match
+                    </span>
+
+                    <span class="match-info" id="view-conf">
+                        {{ top_careers[0].confidence if top_careers else confidence }}% confidence
+                    </span>
+
+                </div>
+
+                <div class="detail-heading">
+                    <i class="bi bi-check-circle-fill me-1" style="color:#159957;"></i>
+                    Skills You Already Have
+                </div>
+
                 <div id="matched-chips" class="mb-3">
+
                     {% set top = top_careers[0] if top_careers else none %}
+
                     {% if top and top.matched_skills %}
-                        {% for s in top.matched_skills %}<span class="have-chip">{{ s }}</span>{% endfor %}
+
+                        {% for s in top.matched_skills %}
+                            <span class="have-chip">{{ s }}</span>
+                        {% endfor %}
+
                     {% else %}
-                        <span class="text-muted">No overlapping skills listed.</span>
+
+                        <span class="text-muted small">No overlapping skills listed.</span>
+
                     {% endif %}
+
                 </div>
 
-                <h6>Skills you need to learn for this domain</h6>
+                <div class="detail-heading">
+                    <i class="bi bi-bookmark-star-fill me-1" style="color:#dc5353;"></i>
+                    Skills You Need to Learn
+                </div>
+
                 <div id="missing-chips" class="mb-3">
+
                     {% if top and top.missing_skills %}
-                        {% for s in top.missing_skills %}<span class="learn-chip">{{ s }}</span>{% endfor %}
+
+                        {% for s in top.missing_skills %}
+                            <span class="learn-chip">{{ s }}</span>
+                        {% endfor %}
+
                     {% else %}
-                        <span class="text-success">Strong match — no major gaps</span>
+
+                        <span class="text-success small">
+                            Strong match — no major gaps.
+                        </span>
+
                     {% endif %}
+
                 </div>
 
-                <h6 class="mt-3">Actionable study / improvement plan</h6>
-                <p class="text-muted" id="plan-summary" style="font-size:.85rem;">Personalized plan for the selected domain.</p>
+                <div class="detail-heading">
+                    <i class="bi bi-signpost-split-fill me-1" style="color:#6254e7;"></i>
+                    Personalized Learning Roadmap
+                </div>
+
+                <p class="plan-summary" id="plan-summary">
+                    Your learning roadmap will appear here.
+                </p>
+
                 <div id="plan-phases"></div>
 
-                <div class="export-btns mt-3 pt-3 border-top">
-                    <button type="button" class="btn btn-outline-primary btn-sm" id="btn-json">Download JSON</button>
-                    <a href="/" class="btn btn-outline-secondary btn-sm">New analysis</a>
+                <!-- Export Buttons -->
+                <div class="export-btns">
+
+                    <button type="button" class="btn btn-primary" id="btn-json">
+                        <i class="bi bi-download me-1"></i>
+                        Download Report
+                    </button>
+
+                    <a href="/" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-repeat me-1"></i>
+                        New Analysis
+                    </a>
+
                 </div>
+
             </div>
+
         </div>
+
     </div>
 
+    <!-- Model Performance -->
     {% if metrics %}
-    <div class="section-card mt-4">
-        <div class="section-card-header"><h5>Model performance</h5></div>
-        <div class="section-card-body d-flex flex-wrap gap-4">
-            <div><div class="text-muted small">Accuracy</div><strong>{{ metrics.accuracy }}%</strong></div>
-            <div><div class="text-muted small">Precision</div><strong>{{ metrics.precision }}%</strong></div>
-            <div><div class="text-muted small">Recall</div><strong>{{ metrics.recall }}%</strong></div>
-            <div><div class="text-muted small">F1</div><strong>{{ metrics.f1_score }}%</strong></div>
-        </div>
-    </div>
-    {% endif %}
-</div>
 
-<footer class="text-center py-3 border-top bg-white">
-    <small class="text-muted">AI-Powered Career Intelligence Platform · Milestone 1–4</small>
+    <div class="section-card mt-4">
+
+        <div class="section-card-header">
+
+            <div>
+                <h5>
+                    <i class="bi bi-speedometer2 me-2" style="color:#6254e7;"></i>
+                    Model Performance
+                </h5>
+                <p>Evaluation metrics of the career prediction model.</p>
+            </div>
+
+        </div>
+
+        <div class="section-card-body">
+
+            <div class="d-flex flex-wrap gap-3">
+
+                <div class="performance-item">
+                    <div class="label">Accuracy</div>
+                    <strong>{{ metrics.accuracy }}%</strong>
+                </div>
+
+                <div class="performance-item">
+                    <div class="label">Precision</div>
+                    <strong>{{ metrics.precision }}%</strong>
+                </div>
+
+                <div class="performance-item">
+                    <div class="label">Recall</div>
+                    <strong>{{ metrics.recall }}%</strong>
+                </div>
+
+                <div class="performance-item">
+                    <div class="label">F1 Score</div>
+                    <strong>{{ metrics.f1_score }}%</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</main>
+
+<!-- Footer -->
+<footer class="text-center">
+    <div class="fw-bold mb-1">
+        <i class="bi bi-briefcase-fill text-primary me-1"></i>
+        AI Powered CareerCast
+    </div>
+    <small>AI Career Intelligence Platform · Turn your skills into opportunities.</small>
 </footer>
 
 <script>
-function actionFor(skill) {
-  const map = {
-    "html": "Build static pages with semantic HTML.",
-    "css": "Practice responsive layouts with Flexbox and Grid.",
-    "javascript": "Learn DOM basics and build small interactive pages.",
-    "react": "Build a multi-component React app with hooks.",
-    "python": "Complete small scripts and one data or web project.",
-    "sql": "Practice joins, aggregations, and simple query optimization.",
-    "docker": "Containerize a sample app and run it locally.",
-    "kubernetes": "Deploy a sample workload and learn pods/services.",
-    "aws": "Complete a beginner cloud lab (compute + storage).",
-    "linux": "Practice common shell commands and process management.",
-    "terraform": "Write a small IaC config for one cloud resource."
-  };
-  const k = (skill || "").toLowerCase();
-  return map[k] || ("Learn the fundamentals of " + skill + " and complete a small project.");
-}
+    // ----------------------------------------
+    // Skill Action Suggestions
+    // ----------------------------------------
 
-function buildPlan(career, missing, matchPct) {
-  const m = missing || [];
-  const p1 = m.slice(0, 2).map(s => ({ skill: s, action: actionFor(s) }));
-  const p2 = m.slice(2, 5).map(s => ({ skill: s, action: actionFor(s) }));
-  if (!p1.length) p1.push({ skill: "Strengthen foundations", action: "Revise core skills you already have for " + career + "." });
-  if (!p2.length) p2.push({ skill: "Hands-on practice", action: "Build 1-2 mini projects related to " + career + "." });
-  const p3 = [{ skill: "Portfolio & applications", action: "Publish projects on GitHub and align your resume toward " + career + " roles." }];
-  return {
-    summary: "Personalized roadmap for " + career + " (" + matchPct + "% skill match, " + m.length + " skills to improve).",
-    phases: [
-      { phase: 1, title: "Foundation", duration: "2-4 weeks", focus: "Close critical skill gaps", items: p1 },
-      { phase: 2, title: "Intermediate", duration: "4-6 weeks", focus: "Build applied competence", items: p2 },
-      { phase: 3, title: "Advanced / Portfolio", duration: "4-8 weeks", focus: "Prove readiness for roles", items: p3 }
-    ]
-  };
-}
+    function actionFor(skill) {
 
-function renderChips(el, items, cls) {
-  if (!items || !items.length) {
-    el.innerHTML = cls === "have-chip"
-      ? '<span class="text-muted">No overlapping skills listed.</span>'
-      : '<span class="text-success">Strong match — no major gaps</span>';
-    return;
-  }
-  el.innerHTML = items.map(s => '<span class="' + cls + '">' + s + '</span>').join('');
-}
+        const map = {
+            "html": "Build static pages with semantic HTML.",
+            "css": "Practice responsive layouts with Flexbox and Grid.",
+            "javascript": "Learn DOM basics and build interactive pages.",
+            "react": "Build a multi-component React app with hooks.",
+            "python": "Complete small scripts and one data or web project.",
+            "sql": "Practice joins, aggregations, and query optimization.",
+            "docker": "Containerize a sample application and run it locally.",
+            "kubernetes": "Deploy a sample workload and learn pods and services.",
+            "aws": "Complete a beginner cloud lab covering compute and storage.",
+            "linux": "Practice common shell commands and process management.",
+            "terraform": "Write a small infrastructure-as-code configuration.",
+            "machine learning": "Build a simple prediction model using a real dataset.",
+            "power bi": "Create an interactive dashboard using a sample dataset.",
+            "java": "Build a small object-oriented Java application.",
+            "mongodb": "Practice document queries and CRUD operations."
+        };
 
-function renderPlan(career, missing, matchPct) {
-  const plan = buildPlan(career, missing, matchPct);
-  document.getElementById('plan-summary').textContent = plan.summary;
-  document.getElementById('plan-phases').innerHTML = plan.phases.map(ph =>
-    '<div class="phase-card"><h6>Phase ' + ph.phase + ': ' + ph.title + ' (' + ph.duration + ')</h6>' +
-    '<div class="focus">' + ph.focus + '</div><ul class="mb-0 ps-3">' +
-    ph.items.map(it => '<li><strong>' + it.skill + '</strong> — ' + it.action + '</li>').join('') +
-    '</ul></div>'
-  ).join('');
-}
+        const key = (skill || "").toLowerCase().trim();
 
-function selectCareer(el) {
-  document.querySelectorAll('.career-selectable').forEach(n => n.classList.remove('active'));
-  el.classList.add('active');
-  const career = el.dataset.career;
-  const match = el.dataset.match || "0";
-  const conf = el.dataset.confidence || "0";
-  let matched = [], missing = [];
-  try { matched = JSON.parse(el.dataset.matched || "[]"); } catch(e) {}
-  try { missing = JSON.parse(el.dataset.missing || "[]"); } catch(e) {}
-  document.getElementById('view-career').textContent = career;
-  document.getElementById('view-match').textContent = match + "% skill match";
-  document.getElementById('view-conf').textContent = conf + "% confidence";
-  renderChips(document.getElementById('matched-chips'), matched, "have-chip");
-  renderChips(document.getElementById('missing-chips'), missing, "learn-chip");
-  renderPlan(career, missing, match);
-}
+        return map[key] ||
+            ("Learn the fundamentals of " + skill + " and complete a practical project.");
+    }
 
-document.addEventListener('DOMContentLoaded', function() {
-  document.querySelectorAll('.career-selectable').forEach(function(el) {
-    el.addEventListener('click', function() { selectCareer(el); });
-  });
-  var first = document.querySelector('.career-selectable');
-  if (first) selectCareer(first);
 
-  document.getElementById('btn-json').addEventListener('click', function() {
-    var payload = {
-      name: {{ name | tojson }},
-      predicted_career: {{ predicted_career | tojson }},
-      confidence: {{ confidence | tojson }},
-      skills: {{ skills | tojson }},
-      top_careers: {{ top_careers | tojson }}
-    };
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "careercast_report.json";
-    a.click();
-  });
+    // ----------------------------------------
+    // Build Learning Plan
+    // ----------------------------------------
 
-  var labels = [{% for item in top_careers %}{{ item.career | tojson }}{% if not loop.last %},{% endif %}{% endfor %}];
-  var values = [{% for item in top_careers %}{{ item.skill_match | float }}{% if not loop.last %},{% endif %}{% endfor %}];
-  var colors = ['#2563eb','#7c3aed','#059669','#d97706','#dc2626'];
-  var ctx = document.getElementById('domainPieChart');
-  if (ctx && typeof Chart !== 'undefined' && labels.length) {
-    new Chart(ctx, {
-      type: 'doughnut',
-      data: {
-        labels: labels,
-        datasets: [{ data: values, backgroundColor: colors.slice(0, labels.length), borderColor: '#fff', borderWidth: 3 }]
-      },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: { position: 'bottom' },
-          tooltip: { callbacks: { label: function(c) { return c.label + ': ' + c.parsed + '% skill match'; } } }
-        },
-        cutout: '50%'
-      }
+    function buildPlan(career, missing, matchPct) {
+
+        const m = missing || [];
+
+        const p1 = m.slice(0, 2).map(skill => ({
+            skill: skill,
+            action: actionFor(skill)
+        }));
+
+        const p2 = m.slice(2, 5).map(skill => ({
+            skill: skill,
+            action: actionFor(skill)
+        }));
+
+        if (!p1.length) {
+            p1.push({
+                skill: "Strengthen foundations",
+                action: "Revise the core skills you already have for " + career + "."
+            });
+        }
+
+        if (!p2.length) {
+            p2.push({
+                skill: "Hands-on practice",
+                action: "Build one or two mini projects related to " + career + "."
+            });
+        }
+
+        const p3 = [{
+            skill: "Portfolio and applications",
+            action: "Publish projects on GitHub and align your resume toward " + career + " roles."
+        }];
+
+        return {
+
+            summary:
+                "Personalized roadmap for " + career +
+                " with " + matchPct + "% skill match and " +
+                m.length + " skills to improve.",
+
+            phases: [
+
+                {
+                    phase: 1,
+                    title: "Foundation",
+                    duration: "2–4 weeks",
+                    focus: "Build the essential skills.",
+                    items: p1
+                },
+
+                {
+                    phase: 2,
+                    title: "Intermediate",
+                    duration: "4–6 weeks",
+                    focus: "Develop practical knowledge.",
+                    items: p2
+                },
+
+                {
+                    phase: 3,
+                    title: "Advanced / Portfolio",
+                    duration: "4–8 weeks",
+                    focus: "Demonstrate your career readiness.",
+                    items: p3
+                }
+
+            ]
+        };
+    }
+
+
+    // ----------------------------------------
+    // Safe HTML Rendering
+    // ----------------------------------------
+
+    function createTextElement(tag, className, text) {
+
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        element.textContent = text;
+
+        return element;
+    }
+
+
+    // ----------------------------------------
+    // Render Skill Chips
+    // ----------------------------------------
+
+    function renderChips(element, items, className) {
+
+        element.replaceChildren();
+
+        if (!items || !items.length) {
+
+            const message = className === "have-chip"
+                ? "No overlapping skills listed."
+                : "Strong match — no major gaps.";
+
+            element.appendChild(
+                createTextElement(
+                    "span",
+                    className === "have-chip"
+                        ? "text-muted small"
+                        : "text-success small",
+                    message
+                )
+            );
+
+            return;
+        }
+
+        items.forEach(skill => {
+
+            element.appendChild(
+                createTextElement("span", className, skill)
+            );
+
+        });
+    }
+
+
+    // ----------------------------------------
+    // Render Learning Roadmap
+    // ----------------------------------------
+
+    function renderPlan(career, missing, matchPct) {
+
+        const plan = buildPlan(career, missing, matchPct);
+
+        const summary = document.getElementById("plan-summary");
+        const phasesContainer = document.getElementById("plan-phases");
+
+        summary.textContent = plan.summary;
+
+        phasesContainer.replaceChildren();
+
+        plan.phases.forEach(phase => {
+
+            const card = document.createElement("div");
+            card.className = "phase-card";
+
+            const top = document.createElement("div");
+            top.className = "phase-top";
+
+            const heading = createTextElement(
+                "h6",
+                "",
+                "Phase " + phase.phase + ": " + phase.title
+            );
+
+            const duration = createTextElement(
+                "span",
+                "phase-duration",
+                phase.duration
+            );
+
+            top.appendChild(heading);
+            top.appendChild(duration);
+
+            const focus = createTextElement(
+                "div",
+                "focus",
+                phase.focus
+            );
+
+            const list = document.createElement("ul");
+
+            phase.items.forEach(item => {
+
+                const li = document.createElement("li");
+
+                const strong = createTextElement(
+                    "strong",
+                    "",
+                    item.skill
+                );
+
+                li.appendChild(strong);
+                li.appendChild(
+                    document.createTextNode(" — " + item.action)
+                );
+
+                list.appendChild(li);
+
+            });
+
+            card.appendChild(top);
+            card.appendChild(focus);
+            card.appendChild(list);
+
+            phasesContainer.appendChild(card);
+
+        });
+    }
+
+
+    // ----------------------------------------
+    // Career Selection
+    // ----------------------------------------
+
+    let selectedCareerData = null;
+
+    function selectCareer(element) {
+
+        document.querySelectorAll(".career-selectable").forEach(item => {
+
+            item.classList.remove("active");
+            item.setAttribute("aria-pressed", "false");
+
+        });
+
+        element.classList.add("active");
+        element.setAttribute("aria-pressed", "true");
+
+        const career = element.dataset.career;
+        const match = element.dataset.match || "0";
+        const confidence = element.dataset.confidence || "0";
+
+        let matched = [];
+        let missing = [];
+
+        try {
+            matched = JSON.parse(element.dataset.matched || "[]");
+        } catch (error) {
+            matched = [];
+        }
+
+        try {
+            missing = JSON.parse(element.dataset.missing || "[]");
+        } catch (error) {
+            missing = [];
+        }
+
+        document.getElementById("view-career").textContent = career;
+
+        document.getElementById("view-match").textContent =
+            match + "% skill match";
+
+        document.getElementById("view-conf").textContent =
+            confidence + "% confidence";
+
+        renderChips(
+            document.getElementById("matched-chips"),
+            matched,
+            "have-chip"
+        );
+
+        renderChips(
+            document.getElementById("missing-chips"),
+            missing,
+            "learn-chip"
+        );
+
+        renderPlan(career, missing, match);
+
+        selectedCareerData = {
+            career: career,
+            skill_match: match,
+            confidence: confidence,
+            matched_skills: matched,
+            missing_skills: missing
+        };
+    }
+
+
+    // ----------------------------------------
+    // Download JSON Report
+    // ----------------------------------------
+
+    function downloadReport() {
+
+        const payload = {
+
+            name: {{ name | default('') | tojson }},
+
+            predicted_career: {{ predicted_career | tojson }},
+
+            confidence: {{ confidence | tojson }},
+
+            skills: {{ skills | default([]) | tojson }},
+
+            selected_career: selectedCareerData,
+
+            top_careers: {{ top_careers | tojson }}
+
+        };
+
+        const blob = new Blob(
+            [JSON.stringify(payload, null, 2)],
+            { type: "application/json" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "careercast_report.json";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+    }
+
+
+    // ----------------------------------------
+    // Dashboard Initialization
+    // ----------------------------------------
+
+    document.addEventListener("DOMContentLoaded", function() {
+
+        // Career selection events
+        document.querySelectorAll(".career-selectable").forEach(element => {
+
+            element.addEventListener("click", function() {
+                selectCareer(element);
+            });
+
+            element.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    selectCareer(element);
+                }
+
+            });
+
+        });
+
+
+        // Select first career by default
+        const firstCareer = document.querySelector(".career-selectable");
+
+        if (firstCareer) {
+            selectCareer(firstCareer);
+        }
+
+
+        // JSON download
+        const downloadButton = document.getElementById("btn-json");
+
+        if (downloadButton) {
+            downloadButton.addEventListener("click", downloadReport);
+        }
+
+
+        // Chart data from Flask
+        const labels = [
+            {% for item in top_careers %}
+                {{ item.career | tojson }}{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        const values = [
+            {% for item in top_careers %}
+                {{ item.skill_match | float }}{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        const colors = [
+            "#6254e7",
+            "#8c70e8",
+            "#159957",
+            "#e39b39",
+            "#df6666"
+        ];
+
+        const chartElement = document.getElementById("domainPieChart");
+
+        if (
+            chartElement &&
+            typeof Chart !== "undefined" &&
+            labels.length > 0
+        ) {
+
+            new Chart(chartElement, {
+
+                type: "doughnut",
+
+                data: {
+
+                    labels: labels,
+
+                    datasets: [{
+
+                        data: values,
+
+                        backgroundColor: labels.map(
+                            (_, index) => colors[index % colors.length]
+                        ),
+
+                        borderColor: "#ffffff",
+
+                        borderWidth: 4,
+
+                        hoverOffset: 8
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    cutout: "62%",
+
+                    plugins: {
+
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+
+                            callbacks: {
+
+                                label: function(context) {
+
+                                    return context.label +
+                                        ": " +
+                                        context.parsed +
+                                        "% skill match";
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
     });
-  }
-});
+
 </script>
+
 </body>
 </html>
