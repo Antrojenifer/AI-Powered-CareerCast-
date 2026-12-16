@@ -153,22 +153,40 @@ def parse_resume(file_path: str) -> Dict:
 
 
 def parse_skills_text(skills_text: str) -> List[str]:
-    """Parse free-text skills input (comma or space separated)."""
-    if not skills_text:
+    """Parse comma/newline-separated skills using exact matching."""
+
+    if not skills_text or not skills_text.strip():
         return []
-    # Split by comma or newline
-    raw = re.split(r"[,\n]+", skills_text.lower())
+
+    # Normalize known skills for exact, case-insensitive matching.
+    known_skills = {
+        skill.strip().casefold(): skill.strip()
+        for skill in KNOWN_SKILLS
+    }
+
+    # Explicit aliases only; never infer skills from substrings.
+    aliases = {
+        "js": "javascript",
+        "py": "python",
+        "react.js": "react",
+    }
+
+    raw_skills = re.split(r"[,\n]+", skills_text)
     cleaned = []
-    for item in raw:
+
+    for item in raw_skills:
         item = item.strip()
         if not item:
             continue
-        # Match against known skills
-        for skill in KNOWN_SKILLS:
-            if skill in item or item in skill:
-                cleaned.append(skill.title())
-                break
+
+        normalized = item.casefold()
+        normalized = aliases.get(normalized, normalized)
+
+        if normalized in known_skills:
+            cleaned.append(known_skills[normalized].title())
         else:
-            # Keep original if not in list
+            # Keep unknown skills rather than matching a partial name.
             cleaned.append(item.title())
+
+    # Remove duplicates while preserving order.
     return list(dict.fromkeys(cleaned))
